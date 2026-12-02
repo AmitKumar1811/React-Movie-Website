@@ -256,7 +256,18 @@
   }
 
   .single-movie-info {
+    width: 100%;
+    max-width: 100%;
     text-align: center;
+  }
+
+  .single-trailer-action {
+    justify-content: center;
+  }
+
+  .single-movie-overview {
+    font-size: 0.94rem;
+    padding: 0 0.25rem;
   }
 
   .single-meta-badges,

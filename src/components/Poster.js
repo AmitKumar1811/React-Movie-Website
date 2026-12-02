@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, Suspense, lazy } from "react";
 import "../assests/Css/poster.css";
 import AliceCarousel from "react-alice-carousel";
 import "react-alice-carousel/lib/alice-carousel.css";
@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { movieId } from "../Store/MovieSlice";
 import { fetchposterdata } from "../utils/middleware";
 import loaderimage from "../assests/image/money.jpg";
+
+const AmbientParticles = lazy(() => import("./three/AmbientParticles"));
 
 const Poster = () => {
   const dispatch = useDispatch();
@@ -42,6 +44,9 @@ const Poster = () => {
 
   return (
     <section className="hero-section">
+      <Suspense fallback={null}>
+        <AmbientParticles color="#e50914" />
+      </Suspense>
       {loading || !data ? (
         <div className="hero-skeleton">
           <img src={loaderimage} alt="Loading featured" />

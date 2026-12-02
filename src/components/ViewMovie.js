@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense, lazy } from "react";
 import "../assests/Css/view_more.css";
 import "../assests/Css/Movie.css";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -12,6 +12,8 @@ import {
   fetchtvpopular,
   fetchtvrated,
 } from "../utils/middleware";
+
+const Coverflow3D = lazy(() => import("./three/Coverflow3D"));
 
 const TITLE_MAP = {
   trending: "Trending Movies",
@@ -27,6 +29,7 @@ const ViewMovie = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [Moviedata, setMoviedata] = useState([]);
+  const [viewMode, setViewMode] = useState("grid");
 
   const Movie = useSelector((state) => state.GenreExplore.GenresMovie);
   const contents1 = useSelector((state) => state.HomeExplore.content1);
@@ -77,7 +80,41 @@ const ViewMovie = () => {
           <span className="view_more_kicker">BROWSE COLLECTION</span>
           <h1>{pageTitle}</h1>
         </div>
-        <div className="filter_wrapper">
+        <div className="filter_wrapper" style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <div style={{ display: "flex", background: "rgba(255,255,255,0.06)", borderRadius: "8px", padding: "3px", border: "1px solid var(--border-subtle)" }}>
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              style={{
+                background: viewMode === "grid" ? "var(--accent-red)" : "transparent",
+                color: "#fff",
+                border: "none",
+                padding: "0.35rem 0.8rem",
+                borderRadius: "6px",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Grid
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("arc")}
+              style={{
+                background: viewMode === "arc" ? "var(--accent-red)" : "transparent",
+                color: "#fff",
+                border: "none",
+                padding: "0.35rem 0.8rem",
+                borderRadius: "6px",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              3D Arc
+            </button>
+          </div>
           <FilterOption />
         </div>
       </div>
@@ -90,6 +127,10 @@ const ViewMovie = () => {
             </div>
           ))}
         </div>
+      ) : viewMode === "arc" ? (
+        <Suspense fallback={<div style={{ padding: "4rem", textAlign: "center", color: "#fff" }}>Loading 3D Arc...</div>}>
+          <Coverflow3D items={Moviedata} onOpenMovie={handleMovie} />
+        </Suspense>
       ) : (
         <div className="view_more_grid">
           {Moviedata.map((item, index) => {

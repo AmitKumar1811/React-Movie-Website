@@ -29,6 +29,12 @@
   align-items: center;
   gap: 0.6rem;
   margin-right: 2rem;
+  outline: none;
+}
+
+.modern-brand:focus-visible {
+  outline: 2px solid var(--accent-prime);
+  border-radius: 6px;
 }
 
 .modern-brand img {
@@ -64,11 +70,14 @@
 
 .modern-nav-link {
   color: var(--text-secondary) !important;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 500;
-  padding: 0.5rem 0.9rem !important;
+  padding: 0.45rem 0.72rem !important;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
@@ -255,9 +264,37 @@
   white-space: nowrap;
 }
 
+@media (max-width: 1280px) {
+  .modern-nav-container {
+    padding: 0 1.25rem;
+  }
+
+  .modern-brand {
+    margin-right: 1rem;
+  }
+
+  .modern-nav-link {
+    font-size: 0.82rem;
+    padding: 0.4rem 0.55rem !important;
+  }
+
+  .modern-search-wrapper {
+    width: 190px;
+  }
+}
+
 @media (max-width: 991px) {
   .modern-nav-container {
     padding: 0 1rem;
+  }
+
+  .modern-navbar .navbar-collapse {
+    background: rgba(10, 12, 18, 0.96);
+    backdrop-filter: blur(18px);
+    margin-top: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
   }
 
   .modern-nav-actions {

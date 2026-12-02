@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { movieId } from "../Store/MovieSlice";
 import { fetchSearchdata } from "../utils/middleware";
 import { getsearchloading } from "../Store/HomeSlice";
+import { getWatchlist } from "../utils/watchlist";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -14,6 +15,13 @@ const Navbar = () => {
   const [searchfield, setSearchfield] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [enable, setEnable] = useState(false);
+  const [watchlistCount, setWatchlistCount] = useState(getWatchlist().length);
+
+  useEffect(() => {
+    const syncWatchlist = () => setWatchlistCount(getWatchlist().length);
+    window.addEventListener("watchlist-updated", syncWatchlist);
+    return () => window.removeEventListener("watchlist-updated", syncWatchlist);
+  }, []);
 
   const contents1 = useSelector((state) => state.HomeExplore.content1);
   const contents2 = useSelector((state) => state.HomeExplore.content2);
@@ -150,6 +158,61 @@ const Navbar = () => {
               >
                 TV Series
               </span>
+            </li>
+            <li className="nav-item" onClick={handleLinkClick}>
+              <Link
+                className={`nav-link modern-nav-link ${
+                  location.pathname === "/reels" ? "active" : ""
+                }`}
+                to="/reels"
+              >
+                Reels
+              </Link>
+            </li>
+            <li className="nav-item" onClick={handleLinkClick}>
+              <Link
+                className={`nav-link modern-nav-link ${
+                  location.pathname === "/match" ? "active" : ""
+                }`}
+                to="/match"
+              >
+                Group Match
+              </Link>
+            </li>
+            <li className="nav-item" onClick={handleLinkClick}>
+              <Link
+                className={`nav-link modern-nav-link ${
+                  location.pathname === "/universe" ? "active" : ""
+                }`}
+                to="/universe"
+              >
+                3D Universe
+              </Link>
+            </li>
+            <li className="nav-item" onClick={handleLinkClick}>
+              <Link
+                className={`nav-link modern-nav-link ${
+                  location.pathname === "/watchlist" ? "active" : ""
+                }`}
+                to="/watchlist"
+              >
+                My List{" "}
+                {watchlistCount > 0 && (
+                  <span
+                    style={{
+                      background: "var(--accent-red)",
+                      color: "#fff",
+                      fontSize: "0.7rem",
+                      fontWeight: 700,
+                      padding: "0.1rem 0.45rem",
+                      borderRadius: "999px",
+                      marginLeft: "0.25rem",
+                    }}
+                  >
+                    {watchlistCount}
+                  </span>
+                )}
+              </Link>
             </li>
           </ul>
 

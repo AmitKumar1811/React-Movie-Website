@@ -1,16 +1,22 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState, Suspense, lazy } from "react";
+import { StaggerSection } from "./motion/MotionPrimitives";
 import { useDispatch, useSelector } from "react-redux";
 import "../assests/Css/SingeMovie.css";
 import "../assests/Css/Movie.css";
 import { useNavigate, useParams } from "react-router-dom";
 import { movieId } from "../Store/MovieSlice";
 import ModalVideo from "./ModalVideo";
+import { isInWatchlist, toggleWatchlist } from "../utils/watchlist";
+import { recordWatching } from "../utils/continueWatching";
+import { getTmdbImageUrl } from "../utils/tmdbImage";
 import {
   fetchCredit,
   fetchSimiliar,
   fetchMoviedata,
 } from "../utils/middleware";
 import Loader from "./Loader";
+
+const InteractivePoster3D = lazy(() => import("./three/InteractivePoster3D"));
 
 const SingleMovie = () => {
   const dispatch = useDispatch();
@@ -20,6 +26,32 @@ const SingleMovie = () => {
   const similiar = useSelector((state) => state.Movie.similiar);
   const credit = useSelector((state) => state.Movie.credit);
   const isloading = useSelector((state) => state.Movie.isloading);
+  const [saved, setSaved] = useState(isInWatchlist(id));
+  const [copied, setCopied] = useState(false);
+  const [providers, setProviders] = useState([]);
+
+  const handleToggleWatchlist = () => {
+    toggleWatchlist(data);
+    setSaved(isInWatchlist(id));
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: data?.original_title || data?.title || "PVR Prime",
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    navigator.clipboard?.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleMovie = (value) => {
     dispatch(movieId(value));
@@ -32,7 +64,23 @@ const SingleMovie = () => {
     dispatch(fetchMoviedata(id));
     dispatch(fetchSimiliar(id));
     dispatch(fetchCredit(id));
+    setSaved(isInWatchlist(id));
+    fetch(
+      `https://api.themoviedb.org/3/movie/${id}/watch/providers?api_key=1c00b53723982daca17d66f3b4630986`
+    )
+      .then((r) => r.json())
+      .then((res) => {
+        const inData = res?.results?.IN;
+        setProviders(inData?.flatrate || inData?.rent || []);
+      })
+      .catch(() => setProviders([]));
   }, [id, dispatch]);
+
+  useEffect(() => {
+    if (data && data.id) {
+      recordWatching(data, 35);
+    }
+  }, [data]);
 
   const releaseYear = data?.release_date
     ? new Date(data.release_date).getFullYear()
@@ -55,14 +103,25 @@ const SingleMovie = () => {
       {/* Main Hero Content */}
       <div className="single-movie-hero">
         <div className="single-movie-poster">
-          <img
-            src={
-              data?.poster_path
-                ? `https://image.tmdb.org/t/p/w500/${data.poster_path}`
-                : "https://static.displate.com/857x1200/displate/2022-04-15/7422bfe15b3ea7b5933dffd896e9c7f9_46003a1b7353dc7b5a02949bd074432a.jpg"
-            }
-            alt={data?.original_title || data?.title || "Movie Poster"}
-          />
+          {data?.poster_path ? (
+            <Suspense
+              fallback={
+                <img
+                  src={getTmdbImageUrl(data.poster_path, "w500")}
+                  alt={data?.original_title || data?.title || "Movie Poster"}
+                />
+              }
+            >
+              <InteractivePoster3D
+                posterUrl={getTmdbImageUrl(data.poster_path, "w500")}
+              />
+            </Suspense>
+          ) : (
+            <img
+              src="https://static.displate.com/857x1200/displate/2022-04-15/7422bfe15b3ea7b5933dffd896e9c7f9_46003a1b7353dc7b5a02949bd074432a.jpg"
+              alt="Movie Poster"
+            />
+          )}
         </div>
 
         <div className="single-movie-info">
@@ -100,12 +159,45 @@ const SingleMovie = () => {
             </div>
           )}
 
-          <div className="single-trailer-action">
+          <div className="single-trailer-action" style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
             <ModalVideo id={data?.id} />
+            <button
+              type="button"
+              className="btn-glass"
+              onClick={handleToggleWatchlist}
+            >
+              <i className={saved ? "fa-solid fa-check" : "fa-solid fa-plus"}></i>
+              {saved ? "In My List" : "My List"}
+            </button>
+            <button
+              type="button"
+              className="btn-glass"
+              onClick={handleShare}
+            >
+              <i className={copied ? "fa-solid fa-check" : "fa-solid fa-share-nodes"}></i>
+              {copied ? "Link Copied!" : "Share"}
+            </button>
           </div>
 
           {data?.overview && (
             <p className="single-movie-overview">{data.overview}</p>
+          )}
+
+          {providers.length > 0 && (
+            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", marginBottom: "1.25rem", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>
+                Streaming in India:
+              </span>
+              {providers.slice(0, 5).map((p) => (
+                <img
+                  key={p.provider_id}
+                  src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
+                  alt={p.provider_name}
+                  title={p.provider_name}
+                  style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid var(--border-subtle)" }}
+                />
+              ))}
+            </div>
           )}
 
           <div className="single-specs-grid">
@@ -131,11 +223,16 @@ const SingleMovie = () => {
 
       {/* Cast Section */}
       {credit?.cast?.length > 0 && (
-        <section className="single-section">
+        <StaggerSection className="single-section">
           <h2 className="single-section-title">Top Cast</h2>
           <div className="cast-scroll-row">
             {credit.cast.slice(0, 16).map((item, index) => (
-              <div className="cast-profile-card" key={item.id || index}>
+              <div
+                className="cast_profile_card cast-profile-card"
+                key={item.id || index}
+                style={{ cursor: "pointer" }}
+                onClick={() => navigate(`/person/${item.id}`)}
+              >
                 <div className="cast-avatar">
                   <img
                     src={
@@ -154,7 +251,7 @@ const SingleMovie = () => {
               </div>
             ))}
           </div>
-        </section>
+        </StaggerSection>
       )}
 
       {/* Similar Movies Section */}
