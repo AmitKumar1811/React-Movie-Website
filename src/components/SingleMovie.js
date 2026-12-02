@@ -1,10 +1,8 @@
 import React, { useEffect } from "react";
-import AliceCarousel from "react-alice-carousel";
-import "react-alice-carousel/lib/alice-carousel.css";
 import { useDispatch, useSelector } from "react-redux";
 import "../assests/Css/SingeMovie.css";
-import { useNavigate } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import "../assests/Css/Movie.css";
+import { useNavigate, useParams } from "react-router-dom";
 import { movieId } from "../Store/MovieSlice";
 import ModalVideo from "./ModalVideo";
 import {
@@ -13,6 +11,7 @@ import {
   fetchMoviedata,
 } from "../utils/middleware";
 import Loader from "./Loader";
+
 const SingleMovie = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -25,203 +24,193 @@ const SingleMovie = () => {
   const handleMovie = (value) => {
     dispatch(movieId(value));
     navigate(`/movie/${value}`);
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
-  const responsive = {
-    0: { items: 2 },
-    568: { items: 5 },
-    1024: { items: 8 },
-  };
-
-  const DisplayFirstTwoLines = (item) => {
-    const lines = item.split(" ");
-    const firstTwoLines = lines.slice(0, 15);
-    firstTwoLines.push("...");
-    const UpdatedLine = firstTwoLines.join(" ");
-    return UpdatedLine;
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
     dispatch(fetchMoviedata(id));
     dispatch(fetchSimiliar(id));
     dispatch(fetchCredit(id));
-  }, [id]);
+  }, [id, dispatch]);
+
+  const releaseYear = data?.release_date
+    ? new Date(data.release_date).getFullYear()
+    : "";
 
   return (
-    <>
-      <div className="movies_singlepage">
-        <div
-          className="movies_modal"
-          style={{
-            backgroundImage: `url('https://image.tmdb.org/t/p/w1920_and_h800_multi_faces/${data.backdrop_path}')`,
-          }}
-        />
+    <div className="single-movie-page">
+      {/* Full-bleed Backdrop */}
+      <div
+        className="single-movie-backdrop"
+        style={{
+          backgroundImage: data?.backdrop_path
+            ? `url('https://image.tmdb.org/t/p/w1920_and_h800_multi_faces/${data.backdrop_path}')`
+            : "none",
+        }}
+      >
+        <div className="single-backdrop-vignette" />
+      </div>
 
-        <div className="movie_singlebox">
-          <div className="movie_poster">
-            {data.poster_path !== null ? (
-              <img
-                src={`https://image.tmdb.org/t/p/w300/${data.poster_path}`}
-                alt="yuu"
-              />
-            ) : (
-              <img
-                width={300}
-                height={424}
-                src={`https://static.displate.com/857x1200/displate/2022-04-15/7422bfe15b3ea7b5933dffd896e9c7f9_46003a1b7353dc7b5a02949bd074432a.jpg`}
-                alt=""
-              />
+      {/* Main Hero Content */}
+      <div className="single-movie-hero">
+        <div className="single-movie-poster">
+          <img
+            src={
+              data?.poster_path
+                ? `https://image.tmdb.org/t/p/w500/${data.poster_path}`
+                : "https://static.displate.com/857x1200/displate/2022-04-15/7422bfe15b3ea7b5933dffd896e9c7f9_46003a1b7353dc7b5a02949bd074432a.jpg"
+            }
+            alt={data?.original_title || data?.title || "Movie Poster"}
+          />
+        </div>
+
+        <div className="single-movie-info">
+          <div className="single-meta-badges">
+            {releaseYear && <span className="meta-pill">{releaseYear}</span>}
+            <span className="meta-pill meta-pill-prime">MOVIE</span>
+            {data?.vote_average > 0 && (
+              <span className="rating-badge">
+                <i className="fa-solid fa-star"></i>{" "}
+                {Number(data.vote_average).toFixed(1)} TMDB
+              </span>
+            )}
+            {data?.runtime > 0 && (
+              <span className="meta-pill">
+                <i className="fa-regular fa-clock"></i> {data.runtime} min
+              </span>
             )}
           </div>
-          <div className="open__detailsPage">
-            <h3>{data.original_title}</h3>
-            <div className="year">
-              {new Date(data.release_date).getFullYear()}
-              <b className="title_me">Movie</b>
-              <br></br>
-              <b className="vote_back">
-                <b className="tmdb">TMDB</b>
-                <b className="vote_ave">⭐{data.vote_average}</b>
-              </b>
+
+          <h1 className="single-movie-title">
+            {data?.original_title || data?.title}
+          </h1>
+
+          {data?.tagline && (
+            <p className="single-movie-tagline">"{data.tagline}"</p>
+          )}
+
+          {data?.genres?.length > 0 && (
+            <div className="single-genres">
+              {data.genres.map((item, index) => (
+                <span key={item.id || index} className="genre-chip">
+                  {item.name}
+                </span>
+              ))}
             </div>
-            <h5 className="genreList">
-              {data.genres?.map((item, index) => {
-                return (
-                  <p key={index} className="mygenre">
-                    {item.name}
-                  </p>
-                );
-              })}
-            </h5>
-            <div className="videopage">
-              <div className="wrapper">
-                <div className="image play_trailer" data-title="Arrival">
-                  <div>
-                    <ModalVideo id={data.id} />
+          )}
+
+          <div className="single-trailer-action">
+            <ModalVideo id={data?.id} />
+          </div>
+
+          {data?.overview && (
+            <p className="single-movie-overview">{data.overview}</p>
+          )}
+
+          <div className="single-specs-grid">
+            <div className="spec-item">
+              <span className="spec-label">Release Date</span>
+              <span className="spec-value">{data?.release_date || "N/A"}</span>
+            </div>
+            <div className="spec-item">
+              <span className="spec-label">Status</span>
+              <span className="spec-value">{data?.status || "N/A"}</span>
+            </div>
+            <div className="spec-item spec-item-wide">
+              <span className="spec-label">Studios</span>
+              <span className="spec-value">
+                {data?.production_companies?.length > 0
+                  ? data.production_companies.map((c) => c.name).join(", ")
+                  : "N/A"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Cast Section */}
+      {credit?.cast?.length > 0 && (
+        <section className="single-section">
+          <h2 className="single-section-title">Top Cast</h2>
+          <div className="cast-scroll-row">
+            {credit.cast.slice(0, 16).map((item, index) => (
+              <div className="cast-profile-card" key={item.id || index}>
+                <div className="cast-avatar">
+                  <img
+                    src={
+                      item.profile_path
+                        ? `https://image.tmdb.org/t/p/w300/${item.profile_path}`
+                        : "https://www.pngitem.com/pimgs/m/42-424302_ic-ne-administrator-male-customer-image-black-and.png"
+                    }
+                    alt={item.original_name || item.name}
+                    loading="lazy"
+                  />
+                </div>
+                <p className="cast-actor-name">
+                  {item.original_name || item.name}
+                </p>
+                <p className="cast-character-name">{item.character}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Similar Movies Section */}
+      <section className="single-section">
+        <h2 className="single-section-title">You May Also Like</h2>
+        {isloading ? (
+          <div className="movie-slider-track">
+            {[...Array(6)].map((_, i) => (
+              <div className="movie-card-skeleton" key={i}>
+                <Loader />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="similar-movies-grid">
+            {similiar?.results?.slice(0, 12).map((item, index) => {
+              const title =
+                item.original_title || item.original_name || item.title;
+              const year = (item.release_date || "").slice(0, 4);
+              return (
+                <div
+                  className="stream-card"
+                  key={item.id || index}
+                  onClick={() => handleMovie(item.id)}
+                >
+                  <div className="stream-card-poster">
+                    <img
+                      src={
+                        item.poster_path
+                          ? `https://image.tmdb.org/t/p/w500/${item.poster_path}`
+                          : "https://static.displate.com/857x1200/displate/2022-04-15/7422bfe15b3ea7b5933dffd896e9c7f9_46003a1b7353dc7b5a02949bd074432a.jpg"
+                      }
+                      alt={title}
+                      loading="lazy"
+                    />
+                    {item.vote_average > 0 && (
+                      <span className="stream-card-rating">
+                        <i className="fa-solid fa-star"></i>{" "}
+                        {item.vote_average.toFixed(1)}
+                      </span>
+                    )}
+                    <div className="stream-card-overlay">
+                      <div className="stream-card-play">
+                        <i className="fa-solid fa-play"></i>
+                      </div>
+                      <h5 className="stream-card-title">{title}</h5>
+                      {year && <span className="stream-card-year">{year}</span>}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div className="tagline">
-              <h5>{data.tagline}</h5>
-            </div>
-            <div className="overview">
-              <p>{data.overview}</p>
-            </div>
-            <div className="other_lists">
-              <ul>
-                <li>
-                  DURATION: <span>{data.runtime}mins</span>
-                </li>
-                <li>
-                  STUDIO:
-                  {data.production_companies?.map((item, index) => {
-                    return (
-                      
-                        <span key={index}>{item.name},</span>
-                  
-                    );
-                  })}
-                </li>
-                <li>
-                  RELEASE DATE: <span>{data.release_date}</span>
-                </li>
-                <li>
-                  STATUS: <span>{data.status}</span>
-                </li>
-              </ul>
-            </div>
+              );
+            })}
           </div>
-        </div>
-      </div>
-      <div className="movie_details">
-        <h4>Cast</h4>
-        <AliceCarousel
-          autoPlay
-          autoPlayStrategy="none"
-          autoPlayInterval={1000}
-          animationDuration={1000}
-          animationType="fadeout"
-          responsive={responsive}
-          touchTracking={false}
-          infinite
-          disableDotsControls
-          disableButtonsControls
-        >
-          {credit.cast?.map((item, index) => (
-            <div className="cast_item" data-value={index} key={index}>
-              <div className="circular-image">
-                {item.profile_path !== null ? (
-                  <img
-                    src={`https://image.tmdb.org/t/p/w300/${item.profile_path}`}
-                    alt="nofyf"
-                  />
-                ) : (
-                  <img
-                    src="https://www.pngitem.com/pimgs/m/42-424302_ic-ne-administrator-male-customer-image-black-and.png"
-                    alt="nofyf"
-                  />
-                )}
-              </div>
-              <p className="cast_name">{item.character}</p>
-              <p className="cast_original_name">{item.original_name}</p>
-            </div>
-          ))}
-        </AliceCarousel>
-        <div className="similiar_movie">
-          <h4>You May Also Like</h4>
-          <div className="Movie_Main_box">
-            {isloading ? (
-              <>
-                <Loader />
-                <Loader />
-                <Loader />
-                <Loader />
-                <Loader />
-              </>
-            ) : (
-              similiar.results.slice(0, 5)?.map((item, index) => {
-                return (
-                  <figure className="snip1527" key={index}>
-                    <div className="image">
-                      {item.poster_path !== null ? (
-                        <img
-                          src={`https://image.tmdb.org/t/p/w300/${item.poster_path}`}
-                          alt="yuu"
-                        />
-                      ) : (
-                        <img
-                          src={`https://static.displate.com/857x1200/displate/2022-04-15/7422bfe15b3ea7b5933dffd896e9c7f9_46003a1b7353dc7b5a02949bd074432a.jpg`}
-                          alt=""
-                        />
-                      )}
-                    </div>
-                    <figcaption>
-                      <div class="date" onClick={() => handleMovie(item.id)}>
-                        <i
-                          class="fa-sharp fa-solid fa-play fa-xl"
-                          style={{ color: "#7D146D" }}
-                        ></i>
-                      </div>
-                      <h5>{item.original_title}</h5>
-                      <p>{DisplayFirstTwoLines(item.overview)}</p>
-                    </figcaption>
-                  </figure>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </div>
-    </>
+        )}
+      </section>
+    </div>
   );
 };
 

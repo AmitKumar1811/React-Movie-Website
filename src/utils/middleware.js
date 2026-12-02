@@ -1,6 +1,5 @@
 import {
   genre_movies,
-  genre_movies_all,
   genres_find,
   movie_credit,
   nowPlaying,
@@ -29,7 +28,6 @@ import {
   getmovieCredit,
   getmovieSimiliar,
   getmoviedata,
-  movieId,
 } from "../Store/MovieSlice";
 
 export const fetchposterdata = () => {

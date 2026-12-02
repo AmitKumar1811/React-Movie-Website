@@ -7,6 +7,7 @@ import Footer from './components/Footer';
 import SingleMovie from './components/SingleMovie';
 import ViewMovie from './components/ViewMovie';
 import DailyModal from './components/Daily_Modal';
+import TheaterCurtain from './components/TheaterCurtain';
 import { Analytics } from '@vercel/analytics/react';
 const App = () => 
 {
@@ -14,6 +15,7 @@ const App = () =>
   return (
     <BrowserRouter>
     <div className='App'>
+    <TheaterCurtain/>
     <Navbar/>
     <DailyModal/>
     <Routes>

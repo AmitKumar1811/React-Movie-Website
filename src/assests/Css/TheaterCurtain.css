@@ -1,0 +1,100 @@
+.theater-curtain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(circle at center, rgba(16, 4, 8, 0.25), rgba(0, 0, 0, 0.75));
+  transition: opacity 0.65s ease 0.85s;
+}
+
+.theater-curtain-overlay.curtain-open {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.curtain-canvas-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.curtain-rod {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  z-index: 5;
+  background: linear-gradient(180deg, #f5d061 0%, #b8860b 55%, #5c4004 100%);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+}
+
+.curtain-center-prompt {
+  position: relative;
+  z-index: 6;
+  text-align: center;
+  padding: 2rem 2.5rem;
+  border-radius: var(--radius-lg);
+  background: rgba(10, 12, 18, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 208, 97, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.curtain-center-prompt.prompt-fade {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.curtain-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f5d061;
+  margin-bottom: 0.5rem;
+}
+
+.curtain-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  margin: 0 0 0.5rem;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+}
+
+.curtain-subtext {
+  font-size: 0.95rem;
+  color: #d1d5db;
+  margin-bottom: 1.5rem;
+}
+
+.curtain-enter-btn {
+  background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.75rem 1.8rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(229, 9, 20, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.curtain-enter-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(229, 9, 20, 0.65);
+}

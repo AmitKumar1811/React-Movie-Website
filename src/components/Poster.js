@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import "../assests/Css/Navbar.css";
 import "../assests/Css/poster.css";
 import AliceCarousel from "react-alice-carousel";
 import "react-alice-carousel/lib/alice-carousel.css";
@@ -8,65 +7,102 @@ import { useNavigate } from "react-router-dom";
 import { movieId } from "../Store/MovieSlice";
 import { fetchposterdata } from "../utils/middleware";
 import loaderimage from "../assests/image/money.jpg";
+
 const Poster = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const loading = useSelector((state) => state.HomeExplore.posterloading);
   const data = useSelector((state) => state.HomeExplore.postercontent.results);
-  const DisplayFirstTwoLines = (item) => {
-    const lines = item.split(" ");
-    const firstTwoLines = lines.slice(0, 15);
-    firstTwoLines.push("...");
-    const UpdatedLine = firstTwoLines.join(" ");
-    return UpdatedLine;
+
+  const truncateOverview = (text = "") => {
+    const words = text.split(" ");
+    if (words.length <= 28) return text;
+    return words.slice(0, 28).join(" ") + "...";
   };
+
   const handleMovie = (value) => {
     dispatch(movieId(value));
     navigate(`/movie/${value}`);
   };
+
   const carouselSettings = {
     autoPlay: true,
-    autoPlayInterval: 1000,
+    autoPlayInterval: 4500,
+    animationDuration: 800,
     infinite: true,
     items: 1,
     mouseTracking: true,
     disableButtonsControls: true,
-    disableDotsControls: true,
+    disableDotsControls: false,
   };
+
   useEffect(() => {
     dispatch(fetchposterdata());
-  }, []);
+  }, [dispatch]);
 
   return (
-    <AliceCarousel {...carouselSettings}>
-      {loading ? (
-        <img
-          src={loaderimage}
-          style={{ width: "100%", height: "650px" }}
-          alt="Slide"
-        />
+    <section className="hero-section">
+      {loading || !data ? (
+        <div className="hero-skeleton">
+          <img src={loaderimage} alt="Loading featured" />
+          <div className="hero-vignette" />
+        </div>
       ) : (
-        data.map((item, index) => (
-          <div className="carousel-item12" key={index}>
-            <img
-              src={`https://www.themoviedb.org/t/p/w1920_and_h800_multi_faces/${item.backdrop_path}`}
-              alt="Slide"
-            />
-            <div className="carousel-caption">
-              <h1>{item.original_title || item.original_name}</h1>
-              <h4>{item.media_type.toUpperCase()}</h4>
-              <p>{DisplayFirstTwoLines(item.overview)}</p>
-              <button
-                className="poster_button"
-                onClick={() => handleMovie(item.id)}
-              >
-                LEARN MORE
-              </button>
+        <AliceCarousel {...carouselSettings}>
+          {data.slice(0, 6).map((item, index) => (
+            <div className="hero-slide" key={item.id || index}>
+              <img
+                className="hero-backdrop"
+                src={`https://www.themoviedb.org/t/p/w1920_and_h800_multi_faces/${item.backdrop_path}`}
+                alt={item.original_title || item.original_name}
+              />
+              <div className="hero-vignette" />
+              <div className="hero-content">
+                <div className="hero-badges">
+                  <span className="hero-trending-tag">
+                    <i className="fa-solid fa-fire"></i> #{index + 1} Trending
+                  </span>
+                  {item.media_type && (
+                    <span className="hero-type-tag">
+                      {item.media_type.toUpperCase()}
+                    </span>
+                  )}
+                  {item.vote_average > 0 && (
+                    <span className="rating-badge">
+                      <i className="fa-solid fa-star"></i>{" "}
+                      {item.vote_average.toFixed(1)}
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="hero-title">
+                  {item.original_title || item.original_name || item.title}
+                </h1>
+
+                <p className="hero-overview">
+                  {truncateOverview(item.overview)}
+                </p>
+
+                <div className="hero-actions">
+                  <button
+                    className="btn-netflix"
+                    onClick={() => handleMovie(item.id)}
+                  >
+                    <i className="fa-solid fa-play"></i> Watch Now
+                  </button>
+                  <button
+                    className="btn-glass"
+                    onClick={() => handleMovie(item.id)}
+                  >
+                    <i className="fa-solid fa-circle-info"></i> More Info
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        ))
+          ))}
+        </AliceCarousel>
       )}
-    </AliceCarousel>
+    </section>
   );
 };
 

@@ -10,6 +10,7 @@ import {
   fetchtvpopular,
   fetchtvrated,
 } from "../utils/middleware";
+
 const Movies = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -23,102 +24,51 @@ const Movies = () => {
     dispatch(fetchtoprated());
     dispatch(fetchtvpopular());
     dispatch(fetchtvrated());
-  }, []);
+  }, [dispatch]);
 
   const handleMovie = (value, data) => {
     navigate(`/movie_all/${value}`, { state: { data } });
   };
 
+  const sections = [
+    { title: "Trending Now", type: "trending", data: contents1, badge: "HOT" },
+    { title: "Now Playing in Theaters", type: "now_playing", data: contents2 },
+    { title: "Popular TV Series", type: "trending_tv", data: contents3, badge: "PRIME" },
+    { title: "Top Rated TV Shows", type: "tv_top", data: contents4 },
+  ];
+
   return (
-    <>
+    <main className="home-main">
       <Poster />
-      <div className="movie_box">
-        <div className="Movies_list">
-          <div className="Movies_details">
-            <h6>
-              TRENDING MOVIES
-              <span className="Movies_details_icon">
-                <i className="fa-solid fa-play"></i>
-              </span>
-            </h6>
-            <h6
-              className="More_movies"
-              onClick={() => handleMovie("trending", contents1)}
-            >
-              View More<i className="fa-sharp fa-solid fa-forward"></i>
-            </h6>
-          </div>
-          <div className="Movie_Main_box">
-            <Movie1 Data={contents1} />
-          </div>
-        </div>
-
-        <hr></hr>
-
-        <div className="Movies_list">
-          <div className="Movies_details">
-            <h6>
-              NOW PLAYING
-              <span className="Movies_details_icon">
-                <i className="fa-solid fa-play"></i>
-              </span>
-            </h6>
-            <h6
-              className="More_movies"
-              onClick={() => handleMovie("now_playing", contents2)}
-            >
-              View More<i className="fa-sharp fa-solid fa-forward"></i>
-            </h6>
-          </div>
-          <div className="Movie_Main_box">
-            <Movie1 Data={contents2} />
-          </div>
-        </div>
-
-        <hr></hr>
-        <div className="Movies_list">
-          <div className="Movies_details">
-            <h6>
-              TRENDING TVSERIES
-              <span className="Movies_details_icon">
-                <i className="fa-solid fa-play"></i>
-              </span>
-            </h6>
-            <h6
-              className="More_movies"
-              onClick={() => handleMovie("trending_tv", contents3)}
-            >
-              View More <i className="fa-sharp fa-solid fa-forward"></i>
-            </h6>
-          </div>
-          <div className="Movie_Main_box">
-            <Movie1 Data={contents3} />
-          </div>
-        </div>
-        <hr></hr>
-
-        <div className="Movies_list">
-          <div className="Movies_details">
-            <h6>
-              TRENDING TVSERIES
-              <span className="Movies_details_icon">
-                <i className="fa-solid fa-play"></i>
-              </span>
-            </h6>
-            <h6
-              className="More_movies"
-              onClick={() => handleMovie("tv_top", contents4)}
-            >
-              View More<i className="fa-sharp fa-solid fa-forward"></i>
-            </h6>
-          </div>
-          <div className="Movie_Main_box">
-            <Movie1 Data={contents4} />
-          </div>
-        </div>
-        <br></br>
+      <div className="movie-rows-container">
+        {sections.map((section) => (
+          <section className="movie-row-section" key={section.type}>
+            <div className="movie-row-header">
+              <div className="movie-row-title-group">
+                <h2 className="movie-row-title">{section.title}</h2>
+                {section.badge && (
+                  <span
+                    className={`row-badge ${
+                      section.badge === "PRIME" ? "badge-prime" : "badge-hot"
+                    }`}
+                  >
+                    {section.badge}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="explore-all-btn"
+                onClick={() => handleMovie(section.type, section.data)}
+              >
+                Explore All <i className="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+            <Movie1 Data={section.data} />
+          </section>
+        ))}
       </div>
-    </>
+    </main>
   );
 };
 

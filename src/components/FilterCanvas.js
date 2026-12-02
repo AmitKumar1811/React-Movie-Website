@@ -23,7 +23,7 @@ const FilterOption = () => {
 
   useEffect(() => {
     dispatch(fetchGenre());
-  }, []);
+  }, [dispatch]);
 
   return (
     <>
